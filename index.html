@@ -1,0 +1,432 @@
+<!-- ========================= -->
+<!-- REMPLACE TOUT TON SCRIPT -->
+<!-- ========================= -->
+
+<script>
+
+// ================= VARIABLES =================
+
+const glowEyeMat = new THREE.MeshStandardMaterial({
+    color: 0xff0000,
+    emissive: 0xaa0000,
+    emissiveIntensity: 2
+});
+
+// ================= HEADCRAB =================
+
+function createHeadcrabMesh() {
+
+    const group = new THREE.Group();
+
+    const crabMat = new THREE.MeshStandardMaterial({
+        color: 0xb37449,
+        roughness: 0.8
+    });
+
+    const body = new THREE.Mesh(
+        new THREE.SphereGeometry(0.23, 8, 8),
+        crabMat
+    );
+
+    body.scale.set(1.1, 0.7, 1.2);
+    body.position.y = 0.2;
+
+    group.add(body);
+
+    const legGeo = new THREE.BoxGeometry(0.05, 0.16, 0.05);
+
+    const fL = new THREE.Mesh(legGeo, crabMat);
+    fL.position.set(-0.16, 0.1, 0.14);
+
+    const fR = new THREE.Mesh(legGeo, crabMat);
+    fR.position.set(0.16, 0.1, 0.14);
+
+    const bL = new THREE.Mesh(legGeo, crabMat);
+    bL.position.set(-0.14, 0.1, -0.16);
+
+    const bR = new THREE.Mesh(legGeo, crabMat);
+    bR.position.set(0.14, 0.1, -0.16);
+
+    group.add(fL, fR, bL, bR);
+
+    group.userData.limbs = {
+        fL, fR, bL, bR
+    };
+
+    return group;
+}
+
+// ================= ZOMBIE =================
+
+function createZombieMesh() {
+
+    const group = new THREE.Group();
+
+    const pantsMat = new THREE.MeshStandardMaterial({
+        color: 0x2b3d52
+    });
+
+    const coatMat = new THREE.MeshStandardMaterial({
+        color: 0xc4c4c4
+    });
+
+    const fleshMat = new THREE.MeshStandardMaterial({
+        color: 0x4d613b,
+        roughness: 0.9
+    });
+
+    const lLeg = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 0.6),
+        pantsMat
+    );
+
+    lLeg.position.set(-0.13, 0.3, 0);
+
+    const rLeg = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 0.6),
+        pantsMat
+    );
+
+    rLeg.position.set(0.13, 0.3, 0);
+
+    const torso = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.2, 0.15, 0.68),
+        coatMat
+    );
+
+    torso.position.y = 0.9;
+
+    const lArm = new THREE.Mesh(
+        new THREE.BoxGeometry(0.07, 0.07, 0.45),
+        fleshMat
+    );
+
+    lArm.position.set(-0.24, 1.05, -0.15);
+
+    const rArm = new THREE.Mesh(
+        new THREE.BoxGeometry(0.07, 0.07, 0.45),
+        fleshMat
+    );
+
+    rArm.position.set(0.24, 1.05, -0.15);
+
+    const hc = createHeadcrabMesh();
+
+    hc.position.set(0, 1.22, -0.04);
+    hc.scale.set(0.85, 0.85, 0.85);
+
+    group.add(
+        lLeg,
+        rLeg,
+        torso,
+        lArm,
+        rArm,
+        hc
+    );
+
+    group.userData.limbs = {
+        lLeg,
+        rLeg,
+        lArm,
+        rArm,
+        torso
+    };
+
+    return group;
+}
+
+// ================= ALIEN =================
+
+function createAlienVertMesh() {
+
+    const group = new THREE.Group();
+
+    const alienMat = new THREE.MeshStandardMaterial({
+        color: 0x236b27,
+        roughness: 0.6
+    });
+
+    const torso = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.22, 0.75),
+        alienMat
+    );
+
+    torso.position.y = 0.75;
+
+    const lLeg = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 0.4, 0.06),
+        alienMat
+    );
+
+    lLeg.position.set(-0.14, 0.2, 0.02);
+
+    const rLeg = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 0.4, 0.06),
+        alienMat
+    );
+
+    rLeg.position.set(0.14, 0.2, 0.02);
+
+    const lArm = new THREE.Mesh(
+        new THREE.BoxGeometry(0.05, 0.5, 0.05),
+        alienMat
+    );
+
+    lArm.position.set(-0.22, 0.85, -0.1);
+
+    const rArm = new THREE.Mesh(
+        new THREE.BoxGeometry(0.05, 0.5, 0.05),
+        alienMat
+    );
+
+    rArm.position.set(0.22, 0.85, -0.1);
+
+    const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 8, 8),
+        alienMat
+    );
+
+    head.position.set(0, 1.15, -0.05);
+
+    const eye = new THREE.Mesh(
+        new THREE.SphereGeometry(0.05, 8, 8),
+        glowEyeMat
+    );
+
+    eye.position.set(0, 1.16, -0.16);
+
+    group.add(
+        torso,
+        lLeg,
+        rLeg,
+        lArm,
+        rArm,
+        head,
+        eye
+    );
+
+    group.userData.limbs = {
+        lLeg,
+        rLeg,
+        lArm,
+        rArm,
+        head,
+        torso
+    };
+
+    return group;
+}
+
+// ================= CREATE ENEMY =================
+
+function createEnemy(x, z, type) {
+
+    let enemyGroup;
+
+    if (type === 'melee') {
+
+        enemyGroup = createZombieMesh();
+
+        enemyGroup.userData = {
+            type: 'melee',
+            hp: 80,
+            cooldown: 0,
+            speed: 2.4,
+            limbs: enemyGroup.userData.limbs
+        };
+
+    } else {
+
+        enemyGroup = createAlienVertMesh();
+
+        enemyGroup.userData = {
+            type: 'ranged',
+            hp: 120,
+            cooldown: 0,
+            speed: 1.7,
+            limbs: enemyGroup.userData.limbs
+        };
+    }
+
+    enemyGroup.position.set(x, -2, z);
+
+    scene.add(enemyGroup);
+
+    enemies.push(enemyGroup);
+}
+
+// ================= VAGUES =================
+
+function startNextWave() {
+
+    wave++;
+
+    updateHUD();
+
+    const count = wave * 2 + 1;
+
+    for(let i = 0; i < count; i++) {
+
+        const angle = Math.random() * Math.PI * 2;
+
+        const distance = 25 + Math.random() * 15;
+
+        const ex = Math.max(
+            -45,
+            Math.min(
+                45,
+                camera.position.x + Math.cos(angle) * distance
+            )
+        );
+
+        const ez = Math.max(
+            -45,
+            Math.min(
+                45,
+                camera.position.z + Math.sin(angle) * distance
+            )
+        );
+
+        const rand = Math.random();
+
+        if(rand < 0.65){
+            createEnemy(ex, ez, 'melee');
+        } else {
+            createEnemy(ex, ez, 'ranged');
+        }
+    }
+}
+
+// ================= IA ENNEMIS =================
+
+enemies.forEach(enemy => {
+
+    enemy.position.y = -2;
+
+    const targetPos = camera.position.clone();
+
+    targetPos.y = -2;
+
+    enemy.lookAt(targetPos);
+
+    const dist = enemy.position.distanceTo(camera.position);
+
+    const limbs = enemy.userData.limbs;
+
+    const walkAnim = Math.sin(
+        time * 0.008 * enemy.userData.speed
+    );
+
+    if (limbs) {
+
+        if (limbs.lLeg)
+            limbs.lLeg.rotation.x = walkAnim * 0.5;
+
+        if (limbs.rLeg)
+            limbs.rLeg.rotation.x = -walkAnim * 0.5;
+
+        if (limbs.lArm)
+            limbs.lArm.rotation.x = -walkAnim * 0.5;
+
+        if (limbs.rArm)
+            limbs.rArm.rotation.x = walkAnim * 0.5;
+
+        if (limbs.torso)
+            limbs.torso.rotation.z = walkAnim * 0.05;
+    }
+
+    const enemyEye = new THREE.Vector3(
+        enemy.position.x,
+        enemy.position.y + 1.4,
+        enemy.position.z
+    );
+
+    const playerEye = camera.position.clone();
+
+    const rayDirection = new THREE.Vector3()
+        .subVectors(playerEye, enemyEye)
+        .normalize();
+
+    losRaycaster.set(enemyEye, rayDirection);
+
+    const intersections =
+        losRaycaster.intersectObjects(crateMeshes);
+
+    let obstacleInWay = false;
+
+    if (intersections.length > 0) {
+
+        if (
+            intersections[0].distance <
+            enemyEye.distanceTo(playerEye)
+        ) {
+            obstacleInWay = true;
+        }
+    }
+
+    if (enemy.userData.type === 'melee') {
+
+        if (dist > 2.8) {
+
+            enemy.translateZ(6.8 * delta);
+
+        } else {
+
+            enemy.userData.cooldown -= delta;
+
+            if (enemy.userData.cooldown <= 0) {
+
+                if (!obstacleInWay) {
+                    takeDamage(22);
+                }
+
+                enemy.userData.cooldown = 1.1;
+            }
+        }
+
+    } else {
+
+        if (dist > 16) {
+
+            enemy.translateZ(4.5 * delta);
+
+        } else if (dist < 9) {
+
+            enemy.translateZ(-3.5 * delta);
+        }
+
+        enemy.userData.cooldown -= delta;
+
+        if (enemy.userData.cooldown <= 0) {
+
+            if (!obstacleInWay) {
+
+                takeDamage(12);
+
+                playSound('shoot');
+
+                const eFlash = new THREE.PointLight(
+                    0x00ff44,
+                    4,
+                    10
+                );
+
+                eFlash.position.set(
+                    enemy.position.x,
+                    enemy.position.y + 1.8,
+                    enemy.position.z
+                );
+
+                scene.add(eFlash);
+
+                setTimeout(() => {
+                    scene.remove(eFlash);
+                }, 60);
+            }
+
+            enemy.userData.cooldown = 1.8;
+        }
+    }
+});
+
+</script>
